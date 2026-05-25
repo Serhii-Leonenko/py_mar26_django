@@ -1,0 +1,12 @@
+from django import forms
+
+from messenger.models import Message
+
+
+class MessageForm(forms.ModelForm):
+    class Meta:
+        model = Message
+        fields = ['title', 'body']
+        labels = {
+            'body': 'Text',
+        }

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+  <p>Hello, world!</p>
+  <a href="{% url 'messenger:home' %}">Link to Home</a>
+  <p>Num messages: {{ num_messages }}</p>
+  <p>
+    Last viewed message:
+    {% if last_viewed_message %}
+      <a href="{% url 'messenger:message-detail' last_viewed_message.id %}">{{ last_viewed_message.title }}</a>
+    {% else %}
+      -
+    {% endif %}
+  </p>
+{% endblock %}
