@@ -1,9 +1,18 @@
+import logging
+from urllib.request import Request
+
 from django.contrib import messages
+from django.http import HttpResponse
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views import generic, View
 
 from users.forms import RegisterForm
+from users.services.errors import UserNotFound, UserAlreadyActive, UserActivationTokenIsInvalid
 from users.services.user_service import UserService
+
+
+logger = logging.getLogger(__name__)
 
 
 class UserRegisterView(generic.FormView):
@@ -14,8 +23,17 @@ class UserRegisterView(generic.FormView):
 
     def form_valid(self, form: RegisterForm):
         url = self.request.build_absolute_uri("")
+
+        validated_data = {
+            "username": form.cleaned_data["username"],
+            "email": form.cleaned_data["email"],
+            "password": form.cleaned_data["password1"],
+            "first_name": form.cleaned_data["first_name"],
+            "last_name": form.cleaned_data["last_name"],
+        }
+
         self.user_service.register_user(
-            validated_data=form.cleaned_data,
+            validated_data=validated_data,
             url=url,
         )
 
@@ -25,9 +43,19 @@ class UserRegisterView(generic.FormView):
 
 
 class UserActivateView(View):
-    def get(self, request, uid, token):
-        # ToDo convert uid(base64) to int pk
-        # ToDo check token
-        # ToDo mark user as active
-        print(uid, token)
-        ...
+    user_service = UserService()
+
+    def get(self, request: Request, uid: str, token: str) -> HttpResponse:
+        try:
+           self.user_service.activate_user(uid, token)
+        except UserNotFound:
+            messages.error(self.request, "User not found.")
+        except UserAlreadyActive:
+            messages.warning(self.request, "User is already activated.")
+        except UserActivationTokenIsInvalid as error:
+            logger.error(error)
+            messages.error(self.request, "Activation token is invalid.")
+        else:
+            messages.success(self.request, "Activation success.")
+
+        return redirect("users:login")
