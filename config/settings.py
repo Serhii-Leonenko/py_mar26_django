@@ -2,6 +2,7 @@ import os
 import sys
 from pathlib import Path
 
+import cloudinary
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -31,6 +32,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "debug_toolbar",
+    "cloudinary",
     # LOCAL APPS
     "users",
     "messenger",
@@ -113,3 +115,11 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", True)
 
 LOGIN_REDIRECT_URL = "messenger:home"
 LOGIN_URL = "users:login"
+
+# cloudinary
+cloudinary.config(
+    cloud_name = "dafnzb2pe",
+    api_key = "141442185111452",
+    api_secret = "ad8OFWcMu8mLyz69CptcZCugiTg",
+    secure=True
+)

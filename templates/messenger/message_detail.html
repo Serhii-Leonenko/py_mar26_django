@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+
+{% load cloudinary %}
 {% block content %}
   <h1>Message Info</h1>
   <br>
@@ -7,4 +9,6 @@
   <p>ID: {{ message.id }}</p>
   <p>Title: {{ message.title }}</p>
   <p>Body: {{ message.body }}</p>
+  {% cloudinary message.image quality='auto' width=600 height=600 crop='pad' background='gen_fill:ignore-foreground_true' %}
+
 {% endblock %}
